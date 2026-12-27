@@ -113,6 +113,21 @@ main{padding:24px 28px 48px}
 #msg:not(:empty){left:288px}
 }
 @media(min-width:1180px){.cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}}
+.passo{font-weight:800;color:var(--acc);margin:12px 0 6px}
+#form select{margin-bottom:8px}
+#barra{display:none}
+body:not(.simples) .basico,body.simples .completo,body.simples #sec-bloq,body.simples #sec-ics,body.simples #recibos{display:none}
+.avatar{cursor:pointer}
+@media(max-width:899px){
+.so-pc{display:none!important}
+body.simples #abrirmenu{display:none}
+body.simples{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+body.simples #barra{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:20;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#barra button{border:0;background:none;padding:6px 2px;font-size:12px;color:var(--soft)}
+#barra span{display:block;font-size:20px;line-height:1.2}
+#barra button[aria-current=page]{background:var(--tint);color:var(--acc);font-weight:800}
+body.simples #msg:not(:empty){bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -121,7 +136,7 @@ main{padding:24px 28px 48px}
 <div class="rolagem">
 <div class="quem"><span class="rot">Consultório</span><strong id="cnome">Vanessa Martins</strong><span id="ctitulo">Psicanalista</span></div>
 <div class="pixbox"><span class="rot">Chave Pix</span><div class="v" id="pixmenu"></div><button id="copiapix">Copiar chave</button></div>
-<nav aria-label="Menu">
+<nav aria-label="Menu"><div class="basico"><button data-aba="Inicio">Hoje</button><button data-aba="Agenda">Agenda</button><button data-aba="Clientes">Clientes</button><button data-aba="Pagamentos">Pagamentos</button><button class="so-pc" data-aba="Ajustes">Configuração</button></div><div class="completo">
 <button data-aba="Inicio" data-alvo="" >Início</button>
 <details open><summary>Agenda</summary><button data-aba="Agenda" data-alvo="" data-acao='nova'>Nova sessão</button><button data-aba="Agenda" data-alvo="calendario" >Calendário</button><button data-aba="Agenda" data-alvo="lista" >Próximas sessões</button><button data-aba="Agenda" data-alvo="sec-bloq">Férias e bloqueios</button><button data-aba="Agenda" data-alvo="sec-ics">Agenda do celular</button></details>
 
@@ -133,12 +148,13 @@ main{padding:24px 28px 48px}
 
 <details><summary>Configuração</summary><button data-aba="Ajustes" data-alvo="sec-cons" >Consultório</button><button data-aba="Ajustes" data-alvo="sec-agenda" >Agenda e horários</button><button data-aba="Ajustes" data-alvo="sec-receb" >Pix e valores</button><button data-aba="Ajustes" data-alvo="sec-msg" >Mensagens</button><button data-aba="Ajustes" data-alvo="sec-avisos" >Avisos</button><button data-aba="Ajustes" data-alvo="sec-copia" >Cópia de segurança</button></details>
 
-</nav></div></aside>
-<header id="topo"><button id="abrirmenu" aria-label="Abrir menu">☰</button><strong id="titulo">Início</strong><button class="avatar" id="avatar" data-aba="Ajustes" aria-label="Configuração">VM</button></header>
+</div></nav></div></aside>
+<div id="barra"><button data-aba="Inicio"><span aria-hidden="true">⌂</span>Hoje</button><button data-aba="Agenda"><span aria-hidden="true">▦</span>Agenda</button><button data-aba="Clientes"><span aria-hidden="true">☺</span>Clientes</button><button data-aba="Pagamentos"><span aria-hidden="true">$</span>Pagamentos</button></div>
+<header id="topo"><button id="abrirmenu" aria-label="Abrir menu">☰</button><strong id="titulo">Hoje</strong><button class="avatar" id="avatar" data-aba="Ajustes" aria-label="Configuração">VM</button></header>
 <main>
 <p id="msg" role="status"></p>
 <div id="vInicio">
-<div class="cab"><div><h1>Início</h1><p>Visão geral do consultório</p></div><button class="p" data-aba="Agenda" data-acao="nova">+ Nova sessão</button></div>
+<div class="cab"><div><h1>Hoje</h1><p>Visão geral do consultório</p></div><button class="p" data-aba="Agenda" data-acao="nova">+ Nova sessão</button></div>
 <div id="cards"></div>
 <div class="box" id="lembrete" hidden><strong>Está na hora de fazer a cópia de segurança.</strong><div class="acts"><button class="p" id="copiar">Copiar agora</button></div><p class="soft">Depois, cole em um lugar protegido.</p></div>
 <div class="box"><h2>Sessões de hoje</h2><div id="hojelista"></div></div>
@@ -147,21 +163,22 @@ main{padding:24px 28px 48px}
 <div id="vAgenda" hidden>
 <div class="cab"><div><h1>Agenda</h1><p>Marque, remarque e confirme as sessões</p></div></div>
 <div class="cols"><section class="painel">
-<div class="box"><label>Escreva ou dite pelo microfone do teclado<input id="frase" autocomplete="off" placeholder="Vanessa, segunda-feira 16 horas"></label><button class="p full" id="rapido">Marcar</button></div>
-<button class="full" id="novo">Preencher campo por campo</button>
-<div class="box" id="form" hidden>
-<label id="lsel">Cliente<select id="cli"></select></label>
+<div class="box" id="form">
+<h2 id="ftitulo">Nova sessão</h2>
+<div id="lsel"><div class="passo">1. Quem?</div><select id="cli" aria-label="Cliente" class="full"></select></div>
 <label id="lnome">Nome do cliente<input id="nome" autocomplete="off"></label>
-<label>WhatsApp com DDD<input id="tel" type="tel" inputmode="tel" placeholder="43 99999-9999"></label>
-<div class="soft">Dia da semana</div><div class="chips" id="dias"></div>
-<label>Ou escolha outra data<input id="dia" type="date"></label>
-<div class="soft">Horário</div><div class="chips" id="horas"></div>
-<label>Ou digite outro horário<input id="hora" type="time"></label>
-<label>Duração (minutos)<input id="dur" type="number" min="10" max="240" step="5"></label>
+<label id="ltel">WhatsApp com DDD<input id="tel" type="tel" inputmode="tel" placeholder="43 99999-9999"></label>
+<div class="passo">2. Que dia? <span class="soft" id="maisdias">Pode escolher mais de um.</span></div><div class="chips" id="dias"></div>
+<div class="passo">3. Que horas? <span class="soft" id="maishoras">Pode escolher mais de um.</span></div><div class="chips" id="horas"></div>
 <label id="rep"><input type="checkbox" id="semanal">Repetir toda semana (por <span id="t_sem">52</span> semanas)</label>
 <label id="lprox" hidden><input type="checkbox" id="proximas">Aplicar a esta e às próximas</label>
+<details class="mais" id="outras"><summary>Outra data, horário ou duração</summary>
+<label>Data<input id="dia" type="date"></label><label>Horário<input id="hora" type="time"></label>
+<label>Duração (minutos)<input id="dur" type="number" min="10" max="240" step="5"></label></details>
 <p id="resumoForm"></p>
-<div class="acts"><button class="p" id="salvar">Salvar sessão</button><button id="fechar">Cancelar</button></div>
+<button class="p full" id="salvar">Salvar sessão</button><button class="full" id="fechar">Limpar</button>
+<details class="mais"><summary>Marcar falando ou digitando</summary>
+<label>Toque no campo e use o microfone do teclado<input id="frase" autocomplete="off" placeholder="Vanessa, segunda 16 horas"></label><button class="full" id="rapido">Preencher</button></details>
 </div>
 </section><section class="painel" id="calendario">
 <h2>Calendário</h2>
@@ -184,7 +201,7 @@ main{padding:24px 28px 48px}
 <div id="clientes"></div>
 </div>
 <div id="vPagamentos" hidden>
-<div class="cab"><div><h1>Financeiro</h1><p>Pagamentos e cobranças</p></div></div>
+<div class="cab"><div><h1>Pagamentos</h1><p>Pagamentos e cobranças</p></div></div>
 <div id="totais"></div>
 <div class="box"><label>Mês do resumo<input id="mespg" type="month"></label><span class="soft">Entram na cobrança as sessões marcadas como Realizada ou Faltou e ainda não pagas.</span></div>
 <div class="box" id="naopagos"></div>
@@ -201,12 +218,14 @@ main{padding:24px 28px 48px}
 <div id="vAjustes" hidden>
 <div class="cab"><div><h1>Configuração</h1><p>Tudo o que o app usa. As mudanças são salvas sozinhas.</p></div></div>
 <div id="ajustes">
+<div class="box"><label style="margin:0;color:var(--ink);font-weight:700"><input type="checkbox" id="c_avancado">Mostrar funções avançadas</label><p class="soft">Relatórios, recibos, férias, agenda do celular e o menu completo.</p></div>
 <div class="box" id="sec-cons"><h2>Consultório</h2><label>Nome<input id="c_nome"></label><label>Profissão<input id="c_titulo"></label><p class="soft">Aparecem no menu. O nome escrito dentro da logo não muda.</p></div>
 <div class="box" id="sec-agenda"><h2>Agenda e horários</h2><div class="soft">Dias de atendimento</div><div class="chips" id="c_dias"></div>
 <label>Primeiro horário<select id="c_ini"><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></label><label>Último horário<select id="c_fim"><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></label><label>Intervalo entre as caixas de horário<select id="c_passo"><option value="60">1 hora</option><option value="30">30 minutos</option></select></label><label>Duração padrão da sessão (minutos)<input id="c_dur" type="number" min="10" max="240"></label><label>Repetir sessões por quantas semanas<input id="c_semanas" type="number" min="2" max="104"></label></div>
 <div class="box" id="sec-receb"><h2>Pix e valores</h2><label>Chave Pix<input id="pix"></label><label>Valor padrão da sessão (R$)<input id="c_valor" type="number" min="0" step="0.01"></label><p class="soft">O valor padrão vale para quem não tem um valor próprio no cadastro.</p></div>
 <div class="box" id="sec-msg"><h2>Mensagens do WhatsApp</h2>
 <label><b>Confirmação</b> — botão "Confirmar no WhatsApp". Use {nome}, {dia} e {hora}.<textarea id="modelo" rows="3"></textarea></label>
+<label><b>Confirmação de várias sessões</b> — botão "Enviar confirmação" ao marcar mais de uma. Use {nome} e {datas}.<textarea id="c_varias" rows="3"></textarea></label>
 <label><b>Cobrança</b> — botão "Cobrar no WhatsApp". Use {nome}, {datas}, {total} e {pix}.<textarea id="c_cobranca" rows="4"></textarea></label>
 <label><b>Desmarcação</b> — botão "Avisar no WhatsApp", nas sessões desmarcadas. Use {nome}, {dia} e {hora}.<textarea id="c_desmarca" rows="3"></textarea></label></div>
 <div class="box" id="sec-avisos"><h2>Avisos</h2><label>Agenda do celular: avisar quantos minutos antes<input id="c_aviso" type="number" min="0" max="1440"></label><label>Agenda do celular: quantos dias baixar<input id="c_diasics" type="number" min="1" max="365"></label><label>Lembrar da cópia de segurança a cada quantos dias<input id="c_backup" type="number" min="1" max="90"></label></div>
@@ -224,7 +243,8 @@ try{const v=JSON.parse(localStorage.getItem(K));if(v&&Array.isArray(v.s))d=v}cat
 const avisa=t=>$('msg').textContent=t;
 const DEF={nome:'Vanessa Martins',titulo:'Psicanalista',dias:[1,2,3,4,5,6,0],ini:7,fim:21,passo:60,dur:60,semanas:52,valor:'',aviso:30,diasics:60,backup:7,
 cobranca:'Olá, {nome}! Tudo bem? Passando para enviar o valor das sessões em aberto ({datas}): {total}. {pix} Obrigada!',
-desmarca:'Olá, {nome}! Precisei desmarcar nossa sessão {dia}, às {hora}. Podemos combinar um novo horário?'};
+varias:'Olá, {nome}! Passando para confirmar nossas sessões: {datas}. Você confirma?',
+avancado:false,desmarca:'Olá, {nome}! Precisei desmarcar nossa sessão {dia}, às {hora}. Podemos combinar um novo horário?'};
 const horas=()=>{const l=[];for(let m=d.cfg.ini*60;m<=d.cfg.fim*60;m+=+d.cfg.passo)l.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return l};
 const VAZIO=/^Cliente \d+ - Editar$/,modelo=i=>'Cliente '+String(i).padStart(2,'0')+' - Editar';
 const inativa=n=>!!(acha(n)||{}).inativo;
@@ -417,30 +437,36 @@ L.append(r)}}
 const min=x=>+x.slice(0,2)*60+ +x.slice(3);
 const ocupado=(dia,hora,dur,ignorar)=>d.s.find(s=>s!==editando&&!ignorar.includes(s)&&!fora(s)&&s.st!=='Desmarcada'&&s.dia===dia&&min(hora)<min(s.hora)+(s.dur||60)&&min(s.hora)<min(hora)+dur);
 const bloqueado=dia=>(d.bloq||[]).find(b=>dia>=b.ini&&dia<=b.fim);
+let marcados=[],marcadas=[];
 function caixas(){
+const lista=editando?[$('dia').value].filter(Boolean):marcados;$('maisdias').hidden=$('maishoras').hidden=!!editando;
+const hs=editando?[$('hora').value].filter(Boolean):marcadas,dur=+$('dur').value||d.cfg.dur;
 const D=$('dias'),H=$('horas'),sel=$('dia').value,base=editando?data(editando.dia):data(iso(new Date()));D.textContent='';H.textContent='';
 ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach((n,i)=>{const wd=(i+1)%7;if(!d.cfg.dias.includes(wd))return;const x=new Date(base);x.setDate(x.getDate()+(editando?wd-base.getDay():(wd-base.getDay()+7)%7));const v=iso(x);
-const b=el('button',n);b.type='button';b.append(el('small',v.slice(8)+'/'+v.slice(5,7)));b.setAttribute('aria-pressed',v===sel);b.onclick=()=>{$('dia').value=v;caixas()};D.append(b)});
-for(const v of horas()){const b=el('button',v);b.type='button';b.setAttribute('aria-pressed',v===$('hora').value);b.disabled=!!sel&&(!!bloqueado(sel)&&!(editando&&editando.dia===sel)||!!ocupado(sel,v,+$('dur').value||60,[]));b.onclick=()=>{$('hora').value=v;caixas()};H.append(b)}
+const b=el('button',n);b.type='button';b.append(el('small',v.slice(8)+'/'+v.slice(5,7)));b.setAttribute('aria-pressed',lista.includes(v));b.onclick=()=>{if(editando)$('dia').value=v;else{marcados=marcados.includes(v)?marcados.filter(x=>x!==v):[...marcados,v].sort();$('dia').value=marcados[0]||''}caixas()};D.append(b)});
+for(const v of horas()){const b=el('button',v);b.type='button';b.setAttribute('aria-pressed',hs.includes(v));b.disabled=lista.some(x=>!!bloqueado(x)&&!(editando&&editando.dia===x)||!!ocupado(x,v,dur,[]))||(!editando&&!hs.includes(v)&&hs.some(o=>Math.abs(min(o)-min(v))<dur));b.onclick=()=>{if(editando)$('hora').value=v;else{marcadas=marcadas.includes(v)?marcadas.filter(x=>x!==v):[...marcadas,v].sort();$('hora').value=marcadas[0]||''}caixas()};H.append(b)}
 const n=$('nome').value.trim();
-$('resumoForm').textContent=sel&&bloqueado(sel)?'Este dia está bloqueado: '+(bloqueado(sel).motivo||'sem atendimento')+'.':sel&&$('hora').value?(n||'Cliente')+': '+longo(sel)+', às '+$('hora').value+($('semanal').checked?', toda semana':''):''}
-for(const id of ['dia','hora','dur','semanal','nome'])$(id).onchange=caixas;
-function abre(s,nome){editando=s||null;$('form').hidden=false;$('rep').hidden=!!s;$('lprox').hidden=!(s&&s.serie);$('semanal').checked=false;$('proximas').checked=false;
+const bq=lista.find(bloqueado);
+$('resumoForm').textContent=bq?'Dia bloqueado: '+longo(bq)+'.':lista.length&&hs.length?(n||'Cliente')+': '+lista.map(longo).join(' e ')+', às '+hs.join(' e ')+($('semanal').checked?', toda semana':''):''}
+for(const id of ['dur','semanal','nome'])$(id).onchange=caixas;
+$('hora').onchange=()=>{marcadas=$('hora').value?[$('hora').value]:[];caixas()};
+$('dia').onchange=()=>{marcados=$('dia').value?[$('dia').value]:[];caixas()};
+function abre(s,nome,quieto){editando=s||null;$('ftitulo').textContent=s?'Editar sessão':'Nova sessão';$('fechar').textContent=s?'Cancelar':'Limpar';$('outras').open=false;$('rep').hidden=!!s;$('lprox').hidden=!(s&&s.serie);$('semanal').checked=false;$('proximas').checked=false;
 const S=$('cli');S.textContent='';const op=(v,t)=>{const o=el('option',t);o.value=v;S.append(o)};
-op('','Nova cliente (digitar o nome)');
-d.cli.filter(c=>!c.inativo||(s&&c.nome===s.nome)).sort((a,b)=>vazio(a)-vazio(b)||a.nome.localeCompare(b.nome,'pt-BR')).forEach(c=>op(c.nome,c.nome));
-const c=acha(s?s.nome:nome||'');S.value=c?c.nome:'';
+op('','Escolha o cliente');op('+','+ Cliente novo');
+d.cli.filter(c=>(!c.inativo&&!vazio(c))||(s&&c.nome===s.nome)||c.nome===nome).sort((a,b)=>vazio(a)-vazio(b)||a.nome.localeCompare(b.nome,'pt-BR')).forEach(c=>op(c.nome,c.nome));
+const c=acha(s?s.nome:nome||'');S.value=c?c.nome:nome?'+':'';
 $('nome').value=s?s.nome:c?c.nome:nome||'';$('tel').value=s?s.tel:c?c.tel:'';
-$('lsel').hidden=!!s;$('lnome').hidden=!!s||!!c;
-$('dia').value=s?s.dia:'';$('hora').value=s?s.hora:'';
-$('dur').value=s&&s.dur||d.cfg.dur;avisa('');caixas();$('form').scrollIntoView()}
-$('cli').onchange=()=>{const c=acha($('cli').value);$('nome').value=c?c.nome:'';$('tel').value=c?c.tel:'';$('lnome').hidden=!!c;caixas()};
-$('novo').onclick=()=>abre();
-$('fechar').onclick=()=>$('form').hidden=true;
+$('lsel').hidden=!!s;$('lnome').hidden=!!s||!!c||!nome;$('ltel').hidden=S.value===''||!!(c&&c.tel)&&!s;
+marcados=[];marcadas=[];$('dia').value=s?s.dia:'';$('hora').value=s?s.hora:'';
+$('dur').value=s&&s.dur||d.cfg.dur;caixas();if(!quieto){avisa('');$('form').scrollIntoView()}}
+$('cli').onchange=()=>{const v=$('cli').value,c=v&&v!=='+'?acha(v):null;$('nome').value=c?c.nome:'';$('tel').value=c?c.tel:'';$('lnome').hidden=v!=='+';$('ltel').hidden=v===''||!!(c&&c.tel);caixas()};
+$('fechar').onclick=()=>abre();
 $('salvar').onclick=()=>{
 const f={nome:$('nome').value.trim(),tel:$('tel').value.trim(),dia:$('dia').value,hora:$('hora').value,dur:+$('dur').value||d.cfg.dur};
-if(!f.nome||!f.dia||!f.hora||f.tel.replace(/\D/g,'').length<10)return avisa('Preencha nome, WhatsApp com DDD, dia e horário.');
+if(!f.nome||!f.dia||!f.hora||f.tel.replace(/\D/g,'').length<10){if(f.nome&&f.tel.replace(/\D/g,'').length<10)$('ltel').hidden=false;return avisa(!f.nome?'Escolha o cliente.':!f.dia?'Escolha o dia.':!f.hora?'Escolha o horário.':'Preencha o WhatsApp com DDD.')}
 const c=acha(f.nome);if(c)f.nome=c.nome;
+let criadas=[],antes=[];const telAntes=c&&c.tel,semanal=$('semanal').checked&&!editando;
 if(c&&c.inativo&&!editando)return avisa(c.nome+' está inativo. Ative em Clientes para marcar.');
 if(editando){
 const alvo=$('proximas').checked&&editando.serie?d.s.filter(s=>s.serie===editando.serie&&s.dia>=editando.dia):[editando];
@@ -448,16 +474,29 @@ const delta=Math.round((data(f.dia)-data(editando.dia))/864e5),novos=[];
 for(const s of alvo){const x=data(s.dia);x.setDate(x.getDate()+delta);const dia=iso(x),o=ocupado(dia,f.hora,f.dur,alvo);
 if(dia!==s.dia&&bloqueado(dia))return avisa('Dia bloqueado: '+longo(dia)+'.');
 if(o)return avisa('Horário ocupado: '+o.nome+', '+longo(dia)+' às '+o.hora+'.');novos.push([s,dia])}
+antes=novos.map(([s])=>[s,{...s}]);
 for(const [s,dia] of novos){if(s.dia!==dia||s.hora!==f.hora)s.env=false;Object.assign(s,{dia,hora:f.hora,dur:f.dur,tel:f.tel})}
-}else{if(bloqueado(f.dia))return avisa('Dia bloqueado: '+longo(f.dia)+'.');
-const qtd=$('semanal').checked?+d.cfg.semanas:1,novas=[],serie=qtd>1?'r'+Date.now():'';
-for(let i=0;i<qtd;i++){const x=data(f.dia);x.setDate(x.getDate()+7*i);const dia=iso(x);if(bloqueado(dia))continue;const o=ocupado(dia,f.hora,f.dur,[]);
+}else{const qtd=$('semanal').checked?+d.cfg.semanas:1,novas=[];
+for(const [k,base] of marcados.entries()){if(bloqueado(base))return avisa('Dia bloqueado: '+longo(base)+'.');
+for(const [j,hora] of marcadas.entries()){
+if(marcadas.some((o,n)=>n<j&&min(hora)-min(o)<f.dur))return avisa('Os horários escolhidos se sobrepõem. Confira a duração.');
+const serie=qtd>1?'r'+Date.now()+'-'+k+'-'+j:'';
+for(let i=0;i<qtd;i++){const x=data(base);x.setDate(x.getDate()+7*i);const dia=iso(x);if(bloqueado(dia))continue;const o=ocupado(dia,hora,f.dur,[]);
 if(o)return avisa('Horário ocupado: '+o.nome+', '+longo(dia)+' às '+o.hora+'.');
-novas.push({...f,dia,id:Date.now()+'-'+i,serie,env:false})}
-d.s.push(...novas)}
+novas.push({...f,dia,hora,id:Date.now()+'-'+k+'-'+j+'-'+i,serie,env:false})}}}
+d.s.push(...novas);criadas=novas}
 if(c)c.tel=f.tel;else d.cli.push({nome:f.nome,tel:f.tel});
-$('form').hidden=true;const ok=grava();desenha();
-if(ok){avisa('Sessão salva. ');const l=el('a','Enviar confirmação','b z'),s=editando||d.s.find(s=>s.nome===f.nome&&s.dia===f.dia&&s.hora===f.hora);l.href=zap(s);l.target='_blank';l.rel='noopener';l.onclick=()=>{s.env=true;grava();setTimeout(desenha,300)};$('msg').append(l)}};
+const ok=grava(),editada=editando,varios=editando?1:marcados.length*marcadas.length;abre(null,'',true);desenha();
+if(ok){const vistas=new Set(),lote=editada?[editada]:criadas.filter(s=>!semanal||(!vistas.has(s.serie)&&vistas.add(s.serie))).sort((a,b)=>(a.dia+a.hora).localeCompare(b.dia+b.hora));
+avisa(editada?'Sessão salva. ':varios>1?varios+' horários salvos. ':'Sessão salva. ');
+const l=el('a','Enviar confirmação','b z'),um=lote[0];
+l.href=lote.length>1?zap(um,d.cfg.varias.replaceAll('{datas}',lote.map(s=>longo(s.dia)+' às '+s.hora).join('; ')+(semanal?' (toda semana)':''))):zap(um);
+l.target='_blank';l.rel='noopener';l.onclick=()=>{lote.forEach(s=>s.env=true);grava();setTimeout(desenha,300)};
+const u=el('button','Desfazer');u.onclick=e=>{e.stopPropagation();
+if(editada)for(const [s,velha] of antes)Object.assign(s,velha);else{const ids=new Set(criadas.map(s=>s.id));d.s=d.s.filter(s=>!ids.has(s.id))}
+const cl=acha(f.nome);if(!c){if(cl&&!d.s.some(s=>s.nome===cl.nome))d.cli=d.cli.filter(x=>x!==cl)}else c.tel=telAntes;
+grava();desenha();avisa(editada?'Alteração desfeita.':'Marcação desfeita.')};
+const a=el('div','','acts');a.append(l,u);$('msg').append(a)}};
 function entende(txt){
 const fone=(txt.match(/\+?\d[\d\s().-]{8,}\d/)||[''])[0];
 const limpo=txt.replace(fone,' ').replace(/cliente\s*\d+\s*[-–:,]?/i,' ').trim().replace(/^(marcar|marca|agendar|agenda)\s+/i,'');
@@ -480,13 +519,15 @@ if(!$('frase').value.trim())return avisa('Escreva o nome, o dia e o horário.');
 const f=entende($('frase').value),n=f.nome.toLowerCase();
 let ach=d.cli.filter(c=>c.nome.toLowerCase()===n);if(!ach.length&&n)ach=d.cli.filter(c=>c.nome.toLowerCase().split(' ')[0]===n);
 if(ach.length===1){f.nome=ach[0].nome;if(!f.tel)f.tel=ach[0].tel}
-abre(null,f.nome);if(f.tel)$('tel').value=f.tel;$('dia').value=f.dia;$('hora').value=f.hora;$('semanal').checked=f.semanal;caixas();
+abre(null,f.nome);if(f.tel)$('tel').value=f.tel;$('ltel').hidden=false;$('dia').value=f.dia;marcados=f.dia?[f.dia]:[];$('hora').value=f.hora;marcadas=f.hora?[f.hora]:[];$('semanal').checked=f.semanal;caixas();
 const falta=[!f.nome&&'nome',!$('tel').value&&'WhatsApp',!f.dia&&'dia',!f.hora&&'horário'].filter(Boolean);
-avisa(falta.length?'Falta completar: '+falta.join(', ')+'.':'Confira e toque em Salvar sessão.')};
+avisa(falta.length?'Falta completar: '+falta.join(', ')+'.':'Confira e toque em Salvar sessão.');$('salvar').scrollIntoView({block:'center'})};
 $('frase').onkeydown=e=>{if(e.key==='Enter')$('rapido').click()};
-const TITULOS={Inicio:'Início',Agenda:'Agenda',Clientes:'Clientes',Pagamentos:'Financeiro',Relatorios:'Relatórios',Ajustes:'Configuração'};
-function aba(n){for(const a in TITULOS)$('v'+a).hidden=a!==n;$('titulo').textContent=TITULOS[n];marca(n);avisa('')}
-function marca(n,botao){const bs=[...document.querySelectorAll('#menu nav button')],at=botao||bs.find(b=>b.dataset.aba===n);bs.forEach(b=>b===at?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+const TITULOS={Inicio:'Hoje',Agenda:'Agenda',Clientes:'Clientes',Pagamentos:'Pagamentos',Relatorios:'Relatórios',Ajustes:'Configuração'};
+function aba(n){if(n==='Agenda')abre(null,'',true);for(const a in TITULOS)$('v'+a).hidden=a!==n;$('titulo').textContent=TITULOS[n];marca(n);avisa('')}
+function marca(n,botao){const vis=d.cfg&&d.cfg.avancado?'.completo':'.basico';
+const todos=[...document.querySelectorAll('#menu nav button,#barra button')];todos.forEach(b=>b.removeAttribute('aria-current'));
+for(const sel of ['#menu '+vis+' button','#barra button']){const bs=[...document.querySelectorAll(sel)],at=botao&&bs.includes(botao)?botao:bs.find(b=>b.dataset.aba===n);if(at)at.setAttribute('aria-current','page')}}
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{const {aba:n,alvo,acao,filtro:f}=b.dataset;
 if(f){filtro=f;abertos.clear();$('busca').value=''}
 aba(n);if(b.closest('#menu'))marca(n,b);document.body.classList.remove('aberto');desenha();scrollTo(0,0);
@@ -499,9 +540,11 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('abert
 $('copiapix').onclick=()=>{if(!d.pix){aba('Ajustes');$('pix').focus();return avisa('Cadastre a chave Pix aqui.')}
 navigator.clipboard?.writeText(d.pix).then(()=>avisa('Chave Pix copiada.'),()=>avisa('Não foi possível copiar.'))};
 marca('Inicio');
-const CAMPOS=['nome','titulo','ini','fim','passo','dur','semanas','valor','aviso','diasics','backup','cobranca','desmarca'],LIM={dur:[10,240],semanas:[2,104],aviso:[0,1440],diasics:[1,365],backup:[1,90],valor:[0,1e6]};
-function configura(){const c=d.cfg;for(const k of CAMPOS)if(document.activeElement!==$('c_'+k))$('c_'+k).value=c[k];
-$('cnome').textContent=c.nome;$('ctitulo').textContent=c.titulo;$('avatar').textContent=c.nome.split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+const CAMPOS=['nome','titulo','ini','fim','passo','dur','semanas','valor','aviso','diasics','backup','cobranca','desmarca','varias'],LIM={dur:[10,240],semanas:[2,104],aviso:[0,1440],diasics:[1,365],backup:[1,90],valor:[0,1e6]};
+function configura(){const c=d.cfg;document.body.classList.toggle('simples',!c.avancado);$('c_avancado').checked=c.avancado;
+$('c_avancado').onchange=()=>{d.cfg.avancado=$('c_avancado').checked;grava();desenha();marca('Ajustes')};
+for(const k of CAMPOS)if(document.activeElement!==$('c_'+k))$('c_'+k).value=c[k];
+$('cnome').textContent=c.nome;$('ctitulo').textContent=c.titulo;$('avatar').textContent=c.avancado?c.nome.split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase():'⚙';
 $('t_dias').textContent=c.diasics;$('t_aviso').textContent=c.aviso;$('t_sem').textContent=c.semanas;
 const D=$('c_dias');D.textContent='';['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach((n,i)=>{const wd=(i+1)%7,b=el('button',n);b.type='button';b.setAttribute('aria-pressed',c.dias.includes(wd));
 b.onclick=()=>{const l=c.dias.includes(wd)?c.dias.filter(x=>x!==wd):[...c.dias,wd];if(!l.length)return avisa('Deixe pelo menos um dia.');c.dias=l;grava();desenha()};D.append(b)})}
@@ -553,7 +596,7 @@ avisa('Substituir a agenda atual pela do arquivo ('+v.s.length+' sessões)? ');
 const b=el('button','Sim, substituir','p');b.onclick=e=>{e.stopPropagation();d={...v,m:v.m||PADRAO};sincroniza();$('modelo').value=d.m;sel='';if(grava())avisa('Agenda importada.');desenha()};
 $('msg').append(b,el('button','Cancelar'))}catch(e){avisa('Esse arquivo não é uma agenda válida.')}
 $('arquivo').value=''};
-sincroniza();grava();desenha();
+sincroniza();grava();desenha();marca('Inicio');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
